@@ -1,7 +1,7 @@
 import React from 'react';
 import FilterPanel from './FilterPanel';
 import { XMarkIcon } from '@heroicons/react/24/outline';
-import { SidebarSectionConfig, ActiveFilters, getIconComponent } from '../pages/ShoppingPage';
+import { getIconComponent } from '../utils/getIconComponent';
 import SearchInput from './SearchInput';
 import { CheckIcon } from '@heroicons/react/24/outline';
 import clsx from 'clsx';

@@ -4,8 +4,8 @@ import useGetProduct from '../hooks/useGetProduct';
 import { ArrowLeftIcon } from '@heroicons/react/24/outline';
 
 function ProductPage() {
-  const { id } = useParams<{ id: string }>();
-  const { product, loading, error } = useGetProduct(id);
+  const { id: slug } = useParams<{ id: string }>();
+  const { product, loading, error } = useGetProduct(slug);
 
   if (loading) {
     return (

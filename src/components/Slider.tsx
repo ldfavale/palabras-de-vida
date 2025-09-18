@@ -1,72 +1,55 @@
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Navigation, Pagination } from 'swiper/modules'; // Correct Swiper module import
-import { StorageImage } from '@aws-amplify/ui-react-storage';
-import { useRef } from 'react';
+import { Navigation, Pagination } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
 
 interface SliderProps {
-  images?: string[]; // Array of image URLs
-  paths?: string[]; // Array of S3 paths
-  containerClassName?: string; 
-  carouselClassName?: string; 
-  imageClassName?: string; 
-  navigation?: boolean | object
+  imageUrls: string[]; // Array of image URLs
+  containerClassName?: string;
+  carouselClassName?: string;
+  imageClassName?: string;
+  navigation?: boolean;
 }
 
 const Slider: React.FC<SliderProps> = ({
-  images,
-  paths,
+  imageUrls,
   containerClassName,
   carouselClassName,
   imageClassName,
-  navigation
+  navigation = false,
 }) => {
-  if (!images && !paths) {
+  if (!imageUrls || imageUrls.length === 0) {
     return (
       <div className={containerClassName}>
-        <p>No images available</p>
+        <div className="flex items-center justify-center h-full bg-gray-100">
+          <p className="text-xs text-gray-400">Sin imagen</p>
+        </div>
       </div>
     );
   }
 
-  const pagination = {
-    clickable: true,
-  };
-
   return (
     <div className={containerClassName}>
-      <Swiper 
-      
-      spaceBetween={30}
+      <Swiper
+        spaceBetween={30}
         slidesPerView={1}
-        loop={true}
-        navigation={navigation} // Adds arrows for navigation
-        pagination={pagination} // Adds clickable bullet pagination
+        loop={imageUrls.length > 1}
+        navigation={navigation && imageUrls.length > 1}
+        pagination={{ clickable: true }}
         modules={[Navigation, Pagination]}
-        className={carouselClassName}>
-        {images &&
-          images.map((image, index) => (
-            <SwiperSlide key={`image-${index}`}>
-              <img
-                src={image}
-                alt={`slide-${index}`}
-                className={imageClassName}
-              />
-            </SwiperSlide>
-          ))}
-
-        {paths &&
-          paths.map((path, index) => (
-            <SwiperSlide key={`path-${index}`}>
-              <StorageImage
-                alt={`slide-${index}`}
-                path={path}
-                className={imageClassName}
-              />
-            </SwiperSlide>
-          ))}
+        className={carouselClassName}
+      >
+        {imageUrls.map((url, index) => (
+          <SwiperSlide key={index}>
+            <img
+              src={url}
+              alt={`Slide ${index + 1}`}
+              className={imageClassName}
+              loading="lazy"
+            />
+          </SwiperSlide>
+        ))}
       </Swiper>
     </div>
   );

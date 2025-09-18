@@ -26,8 +26,8 @@ export function useWhatsAppOrder(product: ProductFromSearch) {
 
 *${product.title.trim()}*
 Precio: UYU ${product.price?.toLocaleString()}
-Código: ${product.code}
-
+${product.sku ? `Código: ${product.sku}
+` : ''}
 Link del producto: ${productUrl}
 
 ¿Podrían darme más información?`;

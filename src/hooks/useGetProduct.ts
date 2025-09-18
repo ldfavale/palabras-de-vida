@@ -1,45 +1,52 @@
 import { useEffect, useState } from "react";
-import { fetchProductById, type ProductWithCategories } from "../services/dataService";
+import { getProductBySlug } from "../services/dataService";
+import type { SanityCategory } from "./useGetCategories";
+
+// Tipo extendido para el detalle del producto
+export interface SanityProductDetail {
+  _id: string;
+  title: string;
+  slug: string;
+  price: number;
+  sku?: string; // Añadido el campo SKU
+  description: any[]; // Tipo para Portable Text
+  imagesUrls?: string[];
+  category?: SanityCategory;
+}
 
 interface UseProductResult {
-  product: ProductWithCategories | null;
+  product: SanityProductDetail | null;
   loading: boolean;
   error: Error | null;
 }
 
-function useGetProduct(productId: string | undefined): UseProductResult {
-  const [product, setProduct] = useState<ProductWithCategories | null>(null);
+function useGetProduct(slug: string | undefined): UseProductResult {
+  const [product, setProduct] = useState<SanityProductDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    // Si no hay productId, no hacer la petición
-    if (!productId) {
+    if (!slug) {
       setLoading(false);
-      setError(new Error('Product ID is required'));
+      // No es un error, simplemente no hay slug para buscar
+      setProduct(null);
       return;
     }
 
-    const getProduct = async () => {
+    const fetchProduct = async () => {
       try {
         setLoading(true);
         setError(null);
+        const data = await getProductBySlug(slug);
         
-        const { data: fetchedProduct, errors } = await fetchProductById(productId);
-
-        if (errors) {
-          console.error("Error reported by fetchProductById service:", errors);
-          setError(new Error('Failed to fetch product due to service error.'));
-          setProduct(null);
-        } else if (fetchedProduct) {
-          setProduct(fetchedProduct);
+        if (data) {
+          setProduct(data);
         } else {
           setError(new Error('Product not found'));
           setProduct(null);
         }
 
       } catch (err) {
-        console.error("Error in useGetProduct:", err);
         setError(err as Error);
         setProduct(null);
       } finally {
@@ -47,8 +54,8 @@ function useGetProduct(productId: string | undefined): UseProductResult {
       }
     };
 
-    getProduct();
-  }, [productId]); // Se ejecuta cuando cambia el productId
+    fetchProduct();
+  }, [slug]);
 
   return { product, loading, error };
 }

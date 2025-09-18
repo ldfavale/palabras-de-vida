@@ -1,30 +1,36 @@
 import { useEffect, useState } from "react";
-import { fetchProducts, type ProductWithCategories } from "../services/dataService";
+import { getProducts } from "../services/dataService";
+import type { SanityCategory } from "./useGetCategories";
+
+// Definimos el tipo para un producto de Sanity
+export interface SanityProduct {
+  _id: string;
+  title: string;
+  slug: string;
+  price: number;
+  sku?: string; // Añadido el campo SKU
+  imageUrl?: string;
+  category?: SanityCategory;
+}
 
 interface UseProductsResult {
-  products: ProductWithCategories[];
+  products: SanityProduct[];
   loading: boolean;
   error: Error | null;
 }
 
 function useGetProducts(): UseProductsResult {
-  const [products, setProducts] = useState<ProductWithCategories[]>([]);
+  const [products, setProducts] = useState<SanityProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
-    const getProducts = async () => {
+    const fetchProducts = async () => {
       try {
-        const { data: fetchedProducts, errors } = await fetchProducts(); // Captura también los errores si los hay
-
-        if (errors) {
-           console.error("Error reported by fetchProducts service:", errors);
-           setError(new Error('Failed to fetch products due to service error.'));
-           setProducts([]); 
-        } else {
-          setProducts(fetchedProducts || []); 
-        }
-
+        setLoading(true);
+        setError(null);
+        const data = await getProducts();
+        setProducts(data || []);
       } catch (err) {
         setError(err as Error);
       } finally {
@@ -32,7 +38,7 @@ function useGetProducts(): UseProductsResult {
       }
     };
 
-    getProducts();
+    fetchProducts();
   }, []);
 
   return { products, loading, error };

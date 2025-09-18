@@ -2,7 +2,7 @@ import React from 'react';
 import { CheckIcon } from '@heroicons/react/24/outline';
 import clsx from 'clsx';
 import SearchInput from './SearchInput';
-import { ActiveFilters, SidebarSectionConfig, getIconComponent } from '../pages/ShoppingPage';
+import { getIconComponent } from '../utils/getIconComponent';
 
 // Definimos las props que nuestro componente de presentación necesita.
 interface FilterPanelProps {
